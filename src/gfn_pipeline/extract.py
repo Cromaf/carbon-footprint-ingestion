@@ -48,12 +48,17 @@ class GFNClient:
 
     def get_data(
         self,
+        year: int,
+        codes: Iterable[str],
         countries: str | Iterable[str | int] = "all",
-        years: str | Iterable[int] = "all",
-        record: str = "EFConsTotGHA",
     ) -> Any:
-        """GET /data/{countries}/{years}/{record}. Lists are sent comma-separated."""
-        path = f"data/{_csv(countries)}/{_csv(years)}/{record}"
+        """GET /data/{countries}/{year}/{code[,code]} for a single year.
+
+        One year per call on purpose: `all/all` works but is undocumented, and per-year
+        requests stay small (~306 rows) and map to a Step Functions Map fan-out.
+        `codes` are /types short codes (EFCtot, EFCpc); record names like EFConsTotGHA -> 400.
+        """
+        path = f"data/{_csv(countries)}/{int(year)}/{_csv(codes)}"
         return self._get(path)
 
     # --- Internals -----------------------------------------------------------------------

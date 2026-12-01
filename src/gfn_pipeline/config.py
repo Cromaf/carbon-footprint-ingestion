@@ -14,6 +14,13 @@ except ImportError:  # pragma: no cover
     pass
 
 
+# Requests use the short /types code; responses carry the long record name.
+RECORD_BY_CODE: dict[str, str] = {
+    "EFCtot": "EFConsTotGHA",  # Ecological Footprint of consumption, total, gha
+    "EFCpc": "EFConsPerCap",  # same, per person, gha
+}
+
+
 @dataclass(frozen=True)
 class Settings:
     env: str = "local"
@@ -23,7 +30,7 @@ class Settings:
     http_timeout_s: float = 30.0
     http_max_retries: int = 5
     start_year: int = 2010
-    records: tuple[str, ...] = ("EFConsTotGHA", "EFConsPerCap")
+    record_codes: tuple[str, ...] = tuple(RECORD_BY_CODE)
     local_data_dir: Path = Path("./data")
     duckdb_path: Path = Path("./data/warehouse.duckdb")
     s3_bucket: str = ""

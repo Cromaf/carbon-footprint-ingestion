@@ -1,0 +1,50 @@
+[
+  {
+    "code": "BCpc",
+    "name": "Biocapacity per person",
+    "note": "Biocapacity divided by population in global hectares (gha)",
+    "record": "BiocapPerCap"
+  },
+  {
+    "code": "BCtot",
+    "name": "Biocapacity",
+    "note": "Total biocapacity in global hectares (gha)",
+    "record": "BiocapTotGHA"
+  },
+  {
+    "code": "EFCpc",
+    "name": "Ecological Footprint per person",
+    "note": "Ecological Footprint of consumption in global hectares (gha) divided by population",
+    "record": "EFConsPerCap"
+  },
+  {
+    "code": "EFCtot",
+    "name": "Ecological Footprint",
+    "note": "Total Ecological Footprint of consumption in global hectares (gha)",
+    "record": "EFConsTotGHA"
+  },
+  {
+    "code": "earth",
+    "name": "Earths",
+    "note": "EFConsPerCap of Country / EFConsPerCap of World",
+    "record": "BiocapTotGHA"
+  },
+  {
+    "code": "pop",
+    "name": "Population",
+    "note": "Population",
+    "record": "Population"
+  },
+  {
+    "code": "hdi",
+    "name": "Human Development Index",
+    "note": "Human Development Index; Source: Trends in the Human Development Index, 19915, downloaded 01/15/2018 from https://hdr.undp.org/en/composite/trends",
+    "record": "HDI"
+  },
+  {
+    "code": "gdp",
+    "name": "Gross Domestic Product",
+    "note": "GDP per capita (constant 2010 US$); Source: World Bank, downloaded 01/15/2018 from  https://data.worldbank.org/indicator/NY.GDP.PCAP.KD",
+    "record": "GDP"
+  }
+]
