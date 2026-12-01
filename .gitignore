@@ -1,7 +1,7 @@
 # Secrets
 .env
 
-# Local pipeline output (local stand-ins for S3 and Snowflake)
+# Local pipeline output
 data/
 *.duckdb
 *.duckdb.wal

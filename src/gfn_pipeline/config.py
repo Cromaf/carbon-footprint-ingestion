@@ -1,4 +1,4 @@
-"""Env-driven settings. The same code runs locally (ENV=local) and on AWS (ENV=aws)."""
+"""Settings read from environment variables (ENV=local | aws)."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-try:  # python-dotenv is a dev convenience only; on AWS, env vars come from Lambda config.
+try:
     from dotenv import load_dotenv
 
     load_dotenv()
@@ -14,10 +14,10 @@ except ImportError:  # pragma: no cover
     pass
 
 
-# Requests use the short /types code; responses carry the long record name.
+# API requests use the short code; responses return the record name.
 RECORD_BY_CODE: dict[str, str] = {
-    "EFCtot": "EFConsTotGHA",  # Ecological Footprint of consumption, total, gha
-    "EFCpc": "EFConsPerCap",  # same, per person, gha
+    "EFCtot": "EFConsTotGHA",
+    "EFCpc": "EFConsPerCap",
 }
 
 
@@ -25,7 +25,6 @@ RECORD_BY_CODE: dict[str, str] = {
 class Settings:
     env: str = "local"
     gfn_base_url: str = "https://api.footprintnetwork.org/v1/"
-    # repr=False keeps the key out of logs and tracebacks that print the settings object.
     gfn_api_key: str = field(default="", repr=False)
     http_timeout_s: float = 30.0
     http_max_retries: int = 5

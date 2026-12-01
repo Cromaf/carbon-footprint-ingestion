@@ -1,10 +1,8 @@
-"""One-off: call the real GFN API, save responses as test fixtures, print their shape.
+"""Call the live GFN API and save responses as test fixtures.
 
-Usage:  python scripts/sample_api.py
-Writes tests/fixtures/:
-  countries.json, types.json, years.json
-  data_2010.json  - normal year: full land-type breakdown (incl. carbon) for most countries
-  data_2024.json  - estimate year: real countries have `value` only, components NULL
+Usage: python scripts/sample_api.py
+
+data_2010.json is a normal year; data_2024.json is an estimate year with no breakdown.
 """
 
 from __future__ import annotations

@@ -1,7 +1,4 @@
-"""GFN API client: basic auth, timeouts, retries with exponential backoff.
-
-The client returns parsed JSON exactly as the API sent it. Shaping happens in transform.py.
-"""
+"""GFN API client. Returns the JSON as received; shaping happens in transform.py."""
 
 from __future__ import annotations
 
@@ -18,7 +15,6 @@ from gfn_pipeline.config import Settings
 
 log = logging.getLogger(__name__)
 
-# GFN uses HTTP basic auth: any username, API key as password.
 _AUTH_USER = "any"
 
 
@@ -35,8 +31,6 @@ class GFNClient:
         self._session = session or _build_session(settings.http_max_retries)
         self._session.auth = (_AUTH_USER, settings.gfn_api_key)
 
-    # --- Endpoints -----------------------------------------------------------------------
-
     def get_years(self) -> Any:
         return self._get("years")
 
@@ -52,27 +46,23 @@ class GFNClient:
         codes: Iterable[str],
         countries: str | Iterable[str | int] = "all",
     ) -> Any:
-        """GET /data/{countries}/{year}/{code[,code]} for a single year.
+        """GET /data/{countries}/{year}/{codes} for one year.
 
-        One year per call on purpose: `all/all` works but is undocumented, and per-year
-        requests stay small (~306 rows) and map to a Step Functions Map fan-out.
-        `codes` are /types short codes (EFCtot, EFCpc); record names like EFConsTotGHA -> 400.
+        `codes` are short type codes (EFCtot, EFCpc). One year per call because
+        `all/all` is undocumented.
         """
         path = f"data/{_csv(countries)}/{int(year)}/{_csv(codes)}"
         return self._get(path)
-
-    # --- Internals -----------------------------------------------------------------------
 
     def _get(self, path: str) -> Any:
         url = self._base_url + path
         started = time.monotonic()
         resp = self._session.get(url, timeout=self._timeout)
         duration_ms = round((time.monotonic() - started) * 1000)
-        # The URL never contains the key (it travels in the Authorization header), so it is safe to log.
         log.info(
             "gfn_request", extra={"path": path, "status": resp.status_code, "ms": duration_ms}
         )
-        # Observed: missing credentials -> 403 (not 401). Treat both as auth failures.
+        # GFN returns 403 for missing or invalid credentials.
         if resp.status_code in (401, 403):
             raise GFNAPIError(f"{resp.status_code} for /{path}: check GFN_API_KEY.")
         resp.raise_for_status()
@@ -83,7 +73,7 @@ class GFNClient:
 
 
 def _build_session(max_retries: int) -> requests.Session:
-    """Session that retries transient failures with exponential backoff (1s, 2s, 4s, ...)."""
+    """Session that retries 429/5xx with exponential backoff."""
     retry = Retry(
         total=max_retries,
         backoff_factor=1.0,
